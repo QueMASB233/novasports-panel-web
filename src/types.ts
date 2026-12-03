@@ -12,7 +12,8 @@ export type NovaLeaderboardEntry = {
   ovr_source: string | null;
   admin_ovr_override: boolean;
   tier_name: string | null;
-  gender_id: string | null;
+  /** athletes.gender — enum gender_type: male | female | other | unknown */
+  gender: string | null;
 };
 
 export type NovaLeaderboardResult = {

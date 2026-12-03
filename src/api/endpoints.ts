@@ -294,11 +294,14 @@ export const linksApi = {
 };
 
 // ---------- nova leaderboard ----------
+export type NovaGenderFilter = 'male' | 'female' | 'other' | 'unknown';
+
 export type NovaLeaderboardFilter = {
   country?: string;
   min_age?: number;
   max_age?: number;
-  gender_id?: string;
+  /** athletes.gender — enum gender_type */
+  gender?: NovaGenderFilter;
   tier_name?: string;
   limit?: number;
   offset?: number;

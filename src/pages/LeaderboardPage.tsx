@@ -1,15 +1,28 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { leaderboardApi, type NovaLeaderboardFilter } from '@/api/endpoints';
+import { leaderboardApi, type NovaLeaderboardFilter, type NovaGenderFilter } from '@/api/endpoints';
 import { Avatar } from '@/ui/Avatar';
 import { SkeletonRows } from '@/ui/Skeleton';
 import { EmptyState } from '@/ui/EmptyState';
+import { SegmentedControl, type Segment } from '@/ui/SegmentedControl';
 import { UserOvrModal } from './UserOvrModal';
 import { formatOvr } from '@/lib/formatOvr';
 import type { NovaLeaderboardEntry } from '@/types';
 import type { UserRow } from '@/types';
 
 const PAGE_SIZE = 50;
+
+/**
+ * Los dos tableros que ve el jugador en la app. 'other' y 'unknown' existen en
+ * el enum gender_type pero NO forman tablero propio: están acá para que el
+ * admin pueda encontrar a esos jugadores y corregirles el género si hace falta.
+ */
+const GENDER_SEGMENTS: Segment<NovaGenderFilter>[] = [
+  { id: 'male', label: 'Masculino' },
+  { id: 'female', label: 'Femenino' },
+  { id: 'other', label: 'Otro' },
+  { id: 'unknown', label: 'Sin definir' },
+];
 
 /** Convierte un NovaLeaderboardEntry al subset de UserRow que necesita UserOvrModal. */
 function entryAsUserRow(e: NovaLeaderboardEntry): UserRow {
@@ -47,6 +60,7 @@ function OvrSourceBadge({ source, override }: { source: string | null; override:
 }
 
 export function LeaderboardPage() {
+  const [gender, setGender] = useState<NovaGenderFilter>('male');
   const [country, setCountry] = useState('');
   const [minAge, setMinAge] = useState('');
   const [maxAge, setMaxAge] = useState('');
@@ -54,12 +68,13 @@ export function LeaderboardPage() {
   const [ovrTarget, setOvrTarget] = useState<UserRow | null>(null);
 
   const filter: NovaLeaderboardFilter = useMemo(() => ({
+    gender,
     country: country.trim().toUpperCase() || undefined,
     min_age: minAge ? Number(minAge) : undefined,
     max_age: maxAge ? Number(maxAge) : undefined,
     limit: PAGE_SIZE,
     offset,
-  }), [country, minAge, maxAge, offset]);
+  }), [gender, country, minAge, maxAge, offset]);
 
   const query = useQuery({
     queryKey: ['nova-leaderboard', filter],
@@ -79,10 +94,28 @@ export function LeaderboardPage() {
     <div className="space-y-6">
       <div>
         <h1 className="display">Leaderboard NovaSports</h1>
-        <p className="text-[13px] text-white/55 mt-2 max-w-lg">
-          Ranking interno de todos los jugadores con OVR calculado o asignado manualmente. Haz clic en el botón OVR para editarlo.
+        <p className="text-[13px] text-white/55 mt-2 max-w-xl">
+          Ranking interno por OVR, separado en masculino y femenino — los mismos dos tableros
+          que ve el jugador en la app. Solo aparecen cuentas activas: suspendidas, bloqueadas,
+          baneadas y eliminadas quedan fuera. Haz clic en OVR para editarlo.
         </p>
       </div>
+
+      {/* Tablero por género */}
+      <SegmentedControl
+        segments={GENDER_SEGMENTS}
+        value={gender}
+        onChange={(id) => { setGender(id); resetPagination(); }}
+        ariaLabel="Tablero por género"
+      />
+
+      {(gender === 'other' || gender === 'unknown') && (
+        <div className="text-[12.5px] text-amber-300/80 bg-amber-400/[.07] border border-amber-400/20 rounded-lg px-3 py-2">
+          Estos jugadores <strong>no aparecen en ningún ranking de la app</strong>, porque solo
+          existen los tableros masculino y femenino. Si el género está mal cargado, corrígelo en
+          el perfil del jugador para que entre al tablero que le corresponde.
+        </div>
+      )}
 
       {/* Filtros */}
       <div className="flex flex-wrap gap-3 items-end">
@@ -151,7 +184,11 @@ export function LeaderboardPage() {
               {!query.isPending && entries.length === 0 && (
                 <tr>
                   <td colSpan={8}>
-                    <EmptyState message="Sin jugadores con OVR para los filtros aplicados." />
+                    <EmptyState
+                      title="Sin jugadores con OVR"
+                      hint="Ningún jugador de cuenta activa coincide con estos filtros. Prueba limpiándolos o cambiando de tablero."
+                      compact
+                    />
                   </td>
                 </tr>
               )}
