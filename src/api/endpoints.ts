@@ -6,6 +6,7 @@ import type {
   CoachTestimonial, TestimonialFilter, CoachCertification, CertificationFilter,
   CoachesPendingCounts, ImportMode, ImportSummary,
   PillarSeedState, PillarSeedPatchBody,
+  NovaLeaderboardResult,
 } from '@/types';
 
 // ---------- auth ----------
@@ -290,4 +291,25 @@ export const linksApi = {
       `/admin/rankings/entries/${entryId}/link`,
       { method: 'POST', body: { athlete_id: athleteId } }
     ),
+};
+
+// ---------- nova leaderboard ----------
+export type NovaGenderFilter = 'male' | 'female' | 'other' | 'unknown';
+
+export type NovaLeaderboardFilter = {
+  country?: string;
+  min_age?: number;
+  max_age?: number;
+  /** athletes.gender — enum gender_type */
+  gender?: NovaGenderFilter;
+  tier_name?: string;
+  limit?: number;
+  offset?: number;
+};
+
+export const leaderboardApi = {
+  list: (filter: NovaLeaderboardFilter = {}) =>
+    apiRequest<NovaLeaderboardResult>('/admin/leaderboard', {
+      query: filter as any,
+    }),
 };

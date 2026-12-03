@@ -33,6 +33,7 @@ export function UserOvrModal({
     onSuccess: () => {
       toast.success('OVR actualizado');
       qc.invalidateQueries({ queryKey: ['users'] });
+      qc.invalidateQueries({ queryKey: ['nova-leaderboard'] });
       onClose();
     },
     onError: (e) => toast.error(e),

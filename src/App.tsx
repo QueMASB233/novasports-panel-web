@@ -10,8 +10,10 @@ import { ReportDetailPage } from '@/pages/ReportDetailPage';
 import { CoachesPage } from '@/pages/CoachesPage';
 import { StoragePage } from '@/pages/StoragePage';
 import { AdminsPage } from '@/pages/AdminsPage';
+import { LeaderboardPage } from '@/pages/LeaderboardPage';
 import { AppLayout } from '@/layout/AppLayout';
 import { ConfirmProvider } from '@/ui/Confirm';
+import { ErrorBoundary } from '@/ui/ErrorBoundary';
 
 function Guard({ children }: { children: React.ReactNode }) {
   const { status } = useAuth();
@@ -59,6 +61,14 @@ export default function App() {
               <Route path="/reports" element={<ReportsListPage />} />
               <Route path="/reports/:id" element={<ReportDetailPage />} />
               <Route path="/storage" element={<StoragePage />} />
+              <Route
+                path="/leaderboard"
+                element={
+                  <ErrorBoundary label="el Leaderboard">
+                    <LeaderboardPage />
+                  </ErrorBoundary>
+                }
+              />
               <Route path="/admins" element={<SuperAdminOnly><AdminsPage /></SuperAdminOnly>} />
               <Route path="*" element={<Navigate to="/rankings" replace />} />
             </Route>
