@@ -1,3 +1,27 @@
+export type NovaLeaderboardEntry = {
+  rank: number;
+  athlete_id: string;
+  user_id: string | null;
+  display_name: string;
+  photo_url: string | null;
+  nationality: string | null;
+  flag_url: string | null;
+  age: number | null;
+  birth_date: string | null;
+  ovr: number;
+  ovr_source: string | null;
+  admin_ovr_override: boolean;
+  tier_name: string | null;
+  gender_id: string | null;
+};
+
+export type NovaLeaderboardResult = {
+  entries: NovaLeaderboardEntry[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
 export type RankingType = 'national' | 'country_open' | 'fip' | 'fip_promises';
 
 export type RankingCreateField =
