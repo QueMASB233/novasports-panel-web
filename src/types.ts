@@ -14,6 +14,9 @@ export type NovaLeaderboardEntry = {
   tier_name: string | null;
   /** athletes.gender — enum gender_type: male | female | other | unknown */
   gender: string | null;
+  /** athletes.age_bracket — JUNIOR_U12…SENIOR_60. Null = no sale en ningún ranking. */
+  age_bracket: string | null;
+  age_bracket_label: string | null;
 };
 
 export type NovaLeaderboardResult = {

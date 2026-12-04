@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { leaderboardApi, type NovaLeaderboardFilter, type NovaGenderFilter } from '@/api/endpoints';
+import {
+  leaderboardApi,
+  NOVA_AGE_BRACKETS,
+  type NovaLeaderboardFilter,
+  type NovaGenderFilter,
+} from '@/api/endpoints';
 import { Avatar } from '@/ui/Avatar';
 import { SkeletonRows } from '@/ui/Skeleton';
 import { EmptyState } from '@/ui/EmptyState';
@@ -61,6 +66,7 @@ function OvrSourceBadge({ source, override }: { source: string | null; override:
 
 export function LeaderboardPage() {
   const [gender, setGender] = useState<NovaGenderFilter>('male');
+  const [bracket, setBracket] = useState('');
   const [country, setCountry] = useState('');
   const [minAge, setMinAge] = useState('');
   const [maxAge, setMaxAge] = useState('');
@@ -69,12 +75,16 @@ export function LeaderboardPage() {
 
   const filter: NovaLeaderboardFilter = useMemo(() => ({
     gender,
+    age_bracket: bracket || undefined,
     country: country.trim().toUpperCase() || undefined,
     min_age: minAge ? Number(minAge) : undefined,
     max_age: maxAge ? Number(maxAge) : undefined,
     limit: PAGE_SIZE,
     offset,
-  }), [gender, country, minAge, maxAge, offset]);
+  }), [gender, bracket, country, minAge, maxAge, offset]);
+
+  /** Estos jugadores no salen en ningún ranking de la app. */
+  const outOfRanking = gender === 'other' || gender === 'unknown' || bracket === 'none';
 
   const query = useQuery({
     queryKey: ['nova-leaderboard', filter],
@@ -109,16 +119,32 @@ export function LeaderboardPage() {
         ariaLabel="Tablero por género"
       />
 
-      {(gender === 'other' || gender === 'unknown') && (
+      {outOfRanking && (
         <div className="text-[12.5px] text-amber-300/80 bg-amber-400/[.07] border border-amber-400/20 rounded-lg px-3 py-2">
-          Estos jugadores <strong>no aparecen en ningún ranking de la app</strong>, porque solo
-          existen los tableros masculino y femenino. Si el género está mal cargado, corrígelo en
-          el perfil del jugador para que entre al tablero que le corresponde.
+          Estos jugadores <strong>no aparecen en ningún ranking de la app</strong>
+          {bracket === 'none'
+            ? ' porque no tienen categoría de edad cargada.'
+            : ' porque solo existen los tableros masculino y femenino.'}{' '}
+          Corrígelo en el perfil del jugador para que entre al tablero que le corresponde.
         </div>
       )}
 
       {/* Filtros */}
       <div className="flex flex-wrap gap-3 items-end">
+        <div>
+          <label className="label">Categoría</label>
+          <select
+            className="input w-36"
+            value={bracket}
+            onChange={(e) => { setBracket(e.target.value); resetPagination(); }}
+          >
+            <option value="">Todas</option>
+            {NOVA_AGE_BRACKETS.map((b) => (
+              <option key={b.id} value={b.id}>{b.label}</option>
+            ))}
+            <option value="none">Sin categoría</option>
+          </select>
+        </div>
         <div>
           <label className="label">País (ISO3)</label>
           <input
@@ -153,10 +179,12 @@ export function LeaderboardPage() {
             onChange={(e) => { setMaxAge(e.target.value); resetPagination(); }}
           />
         </div>
-        {(country || minAge || maxAge) && (
+        {(bracket || country || minAge || maxAge) && (
           <button
             className="btn self-end"
-            onClick={() => { setCountry(''); setMinAge(''); setMaxAge(''); resetPagination(); }}
+            onClick={() => {
+              setBracket(''); setCountry(''); setMinAge(''); setMaxAge(''); resetPagination();
+            }}
           >
             Limpiar filtros
           </button>
@@ -172,6 +200,7 @@ export function LeaderboardPage() {
                 <th className="text-left px-4 py-3 w-14">#</th>
                 <th className="text-left px-4 py-3">Jugador</th>
                 <th className="text-left px-4 py-3 hidden sm:table-cell">País</th>
+                <th className="text-left px-4 py-3 hidden md:table-cell">Categoría</th>
                 <th className="text-left px-4 py-3 hidden md:table-cell">Edad</th>
                 <th className="text-right px-4 py-3">OVR</th>
                 <th className="text-left px-4 py-3 hidden lg:table-cell">Fuente</th>
@@ -180,10 +209,10 @@ export function LeaderboardPage() {
               </tr>
             </thead>
             <tbody>
-              {query.isPending && <SkeletonRows cols={8} rows={10} />}
+              {query.isPending && <SkeletonRows cols={9} rows={10} />}
               {!query.isPending && entries.length === 0 && (
                 <tr>
-                  <td colSpan={8}>
+                  <td colSpan={9}>
                     <EmptyState
                       title="Sin jugadores con OVR"
                       hint="Ningún jugador de cuenta activa coincide con estos filtros. Prueba limpiándolos o cambiando de tablero."
@@ -221,6 +250,15 @@ export function LeaderboardPage() {
                       </span>
                     ) : (
                       <span className="text-white/30">—</span>
+                    )}
+                  </td>
+
+                  {/* Categoría */}
+                  <td className="px-4 py-3 hidden md:table-cell">
+                    {e.age_bracket_label ? (
+                      <span className="text-white/70">{e.age_bracket_label}</span>
+                    ) : (
+                      <span className="text-amber-300/70 text-[11px]">sin categoría</span>
                     )}
                   </td>
 
