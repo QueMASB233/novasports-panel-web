@@ -1,3 +1,20 @@
+/** Un logro y el estado que tiene para un jugador concreto. */
+export type AdminAchievement = {
+  key: string;
+  role: 'player' | 'coach' | 'special';
+  title: string;
+  description: string;
+  icon: string;
+  sort_order: number;
+  target: number;
+  unit: string;
+  unlocked: boolean;
+  unlocked_at: string | null;
+  progress_value: number;
+  /** true = lo otorgó un admin, y ningún test puede quitárselo. */
+  granted_by_admin: boolean;
+};
+
 export type NovaLeaderboardEntry = {
   rank: number;
   athlete_id: string;
