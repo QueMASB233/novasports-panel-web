@@ -5,6 +5,7 @@ import { IconSearch, IconEdit } from '@/ui/Icons';
 import { AccountStatusModal, type AccountTarget } from './AccountStatusModal';
 import { UserOvrModal } from './UserOvrModal';
 import { UserAchievementsModal } from './UserAchievementsModal';
+import { UserEvaluationsModal } from './UserEvaluationsModal';
 import { UserPillarSeedModal } from './UserPillarSeedModal';
 import { useToast } from '@/ui/Toast';
 import { SkeletonRows } from '@/ui/Skeleton';
@@ -41,6 +42,7 @@ export function UsersPage() {
   const [ovrUser, setOvrUser] = useState<UserRow | null>(null);
   const [pillarUser, setPillarUser] = useState<UserRow | null>(null);
   const [logrosUser, setLogrosUser] = useState<UserRow | null>(null);
+  const [pruebasUser, setPruebasUser] = useState<UserRow | null>(null);
   const qc = useQueryClient();
   const toast = useToast();
 
@@ -241,6 +243,20 @@ export function UsersPage() {
                     {u.roles.includes('player') && (
                       <button
                         className="btn-ghost !px-2 !py-1"
+                        onClick={() => setPruebasUser(u)}
+                        disabled={u.account_status === 'deleted'}
+                        title={
+                          u.account_status === 'deleted'
+                            ? DELETED_HINT
+                            : 'Ver y borrar las pruebas que le hicieron'
+                        }
+                      >
+                        Pruebas
+                      </button>
+                    )}
+                    {u.roles.includes('player') && (
+                      <button
+                        className="btn-ghost !px-2 !py-1"
                         onClick={() => setPillarUser(u)}
                         disabled={u.account_status === 'deleted'}
                         title={
@@ -299,6 +315,10 @@ export function UsersPage() {
       <UserAchievementsModal
         user={logrosUser}
         onClose={() => setLogrosUser(null)}
+      />
+      <UserEvaluationsModal
+        user={pruebasUser}
+        onClose={() => setPruebasUser(null)}
       />
     </div>
   );

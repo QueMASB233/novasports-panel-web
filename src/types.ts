@@ -1,3 +1,16 @@
+/** Una prueba (test) que un coach le hizo a un jugador. */
+export type AdminEvaluation = {
+  id: string;
+  /** tech | tact | ment | phys */
+  pillar: string;
+  /** full_test | partial_test | class_session | post_match… */
+  source: string;
+  overall_score: number | null;
+  created_at: string;
+  coach_id: string;
+  coach_name: string | null;
+};
+
 /** Un logro y el estado que tiene para un jugador concreto. */
 export type AdminAchievement = {
   key: string;
