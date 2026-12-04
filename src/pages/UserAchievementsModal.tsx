@@ -40,7 +40,16 @@ export function UserAchievementsModal({
   });
 
   const porRol = useMemo(() => {
-    const items = query.data?.achievements ?? [];
+    const todos = query.data?.achievements ?? [];
+    // A un jugador no se le muestran los 10 logros de coach, y al revés igual.
+    // Los especiales (el Mago) se muestran siempre. Si el usuario no tiene
+    // ningún rol reconocido, se muestra el catálogo completo.
+    const roles = user?.roles ?? [];
+    const visibles = roles.some((r) => r === 'player' || r === 'coach')
+      ? todos.filter((a) => a.role === 'special' || roles.includes(a.role))
+      : todos;
+
+    const items = visibles;
     const grupos = new Map<string, AdminAchievement[]>();
     for (const a of items) {
       const lista = grupos.get(a.role);
@@ -51,7 +60,7 @@ export function UserAchievementsModal({
     return ROLE_ORDER
       .filter((r) => grupos.has(r))
       .map((r) => [r, grupos.get(r)!] as const);
-  }, [query.data]);
+  }, [query.data, user]);
 
   const otorgados = (query.data?.achievements ?? []).filter((a) => a.granted_by_admin).length;
 
