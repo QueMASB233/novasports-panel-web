@@ -16,6 +16,7 @@ import type {
   RankingSummary, RankingType,
 } from '@/types';
 import { ImportEntriesPanel } from './ImportEntriesPanel';
+import { LinkAthleteModal } from './LinkAthleteModal';
 import { formatOvr } from '@/lib/formatOvr';
 import { RankingLogoCell, RANKING_LOGO_HINT } from '@/ui/RankingLogoThumb';
 
@@ -529,6 +530,7 @@ function EntriesTable({
   const toast = useToast();
   const confirm = useConfirm();
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [linkingEntry, setLinkingEntry] = useState<Entry | null>(null);
 
   const patch = useMutation({
     mutationFn: ({ id, body }: { id: string; body: EntryInput }) => entriesApi.patch(id, body),
@@ -653,7 +655,16 @@ function EntriesTable({
                       </div>
                     </div>
                   ) : (
-                    <span className="text-white/40 text-xs">Sin vínculo</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-white/40 text-xs">Sin vínculo</span>
+                      <button
+                        className="btn-ghost !px-2 !py-0.5 text-[11px] text-nova-cyan"
+                        title="Vincular un jugador a esta entrada"
+                        onClick={() => setLinkingEntry(e)}
+                      >
+                        Vincular
+                      </button>
+                    </div>
                   )}
                 </td>
                 <td className="td">
@@ -673,6 +684,11 @@ function EntriesTable({
           ))}
         </tbody>
       </table>
+      <LinkAthleteModal
+        entry={linkingEntry}
+        rankingId={rankingId}
+        onClose={() => setLinkingEntry(null)}
+      />
     </div>
   );
 }
