@@ -367,6 +367,9 @@ export type ReportsQueue = { open: number; reviewing: number };
 
 export type UserRow = {
   id: string;
+  /** Perfil de jugador. Null si el usuario no es jugador. Lo necesita el
+   *  vínculo manual de entradas de ranking, que trabaja con athlete_id. */
+  athlete_id?: string | null;
   email: string | null;
   full_name: string | null;
   photo_url: string | null;
