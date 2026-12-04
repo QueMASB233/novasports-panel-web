@@ -6,7 +6,7 @@ import type {
   CoachTestimonial, TestimonialFilter, CoachCertification, CertificationFilter,
   CoachesPendingCounts, ImportMode, ImportSummary,
   PillarSeedState, PillarSeedPatchBody,
-  NovaLeaderboardResult,
+  NovaLeaderboardResult, AdminAchievement,
 } from '@/types';
 
 // ---------- auth ----------
@@ -191,6 +191,15 @@ export const usersApi = {
   patchWizard: (userId: string, granted: boolean) =>
     apiRequest<{ user: UserRow }>(
       `/admin/users/${userId}/wizard`,
+      { method: 'PATCH', body: { granted } }
+    ),
+  listAchievements: (userId: string) =>
+    apiRequest<{ achievements: AdminAchievement[] }>(
+      `/admin/users/${userId}/achievements`
+    ),
+  patchAchievement: (userId: string, key: string, granted: boolean) =>
+    apiRequest<{ achievements: AdminAchievement[] }>(
+      `/admin/users/${userId}/achievements/${encodeURIComponent(key)}`,
       { method: 'PATCH', body: { granted } }
     ),
 };
