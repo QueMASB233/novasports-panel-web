@@ -294,14 +294,30 @@ export const linksApi = {
 };
 
 // ---------- nova leaderboard ----------
-export type NovaGenderFilter = 'male' | 'female' | 'other' | 'unknown';
+/** 'none' busca a los que no tienen el dato cargado. */
+export type NovaGenderFilter = 'male' | 'female' | 'other' | 'unknown' | 'none';
+
+export const NOVA_AGE_BRACKETS = [
+  { id: 'JUNIOR_U12', label: 'Sub 12' },
+  { id: 'JUNIOR_U14', label: 'Sub 14' },
+  { id: 'JUNIOR_U16', label: 'Sub 16' },
+  { id: 'JUNIOR_U18', label: 'Sub 18' },
+  { id: 'OPEN', label: 'Open' },
+  { id: 'SENIOR_40', label: '+40' },
+  { id: 'SENIOR_45', label: '+45' },
+  { id: 'SENIOR_50', label: '+50' },
+  { id: 'SENIOR_55', label: '+55' },
+  { id: 'SENIOR_60', label: '+60' },
+] as const;
 
 export type NovaLeaderboardFilter = {
   country?: string;
   min_age?: number;
   max_age?: number;
-  /** athletes.gender — enum gender_type */
+  /** athletes.gender — enum gender_type, o 'none' */
   gender?: NovaGenderFilter;
+  /** athletes.age_bracket, o 'none' para los que no tienen categoría */
+  age_bracket?: string;
   tier_name?: string;
   limit?: number;
   offset?: number;
