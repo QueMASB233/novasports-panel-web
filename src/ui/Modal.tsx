@@ -24,8 +24,15 @@ export function Modal({ open, onClose, title, children, width = 'max-w-lg' }: Pr
       aria-modal="true"
     >
       <div className="overlay-scrim absolute inset-0" onClick={onClose} />
-      <div className={`overlay-surface relative w-full ${width} card p-5`}>
-        <div className="flex items-center justify-between mb-4">
+      {/*
+        El alto se limita a la pantalla y el contenido scrollea por dentro. Sin
+        esto, un modal largo se salía por arriba y por abajo sin ninguna barra
+        ni forma de llegar al resto. El encabezado se queda fijo.
+      */}
+      <div
+        className={`overlay-surface relative w-full ${width} card p-5 flex flex-col max-h-[calc(100vh-2rem)]`}
+      >
+        <div className="flex items-center justify-between mb-4 shrink-0">
           <h2 className="text-[17px] font-semibold" style={{ letterSpacing: '-0.02em' }}>
             {title}
           </h2>
@@ -37,7 +44,9 @@ export function Modal({ open, onClose, title, children, width = 'max-w-lg' }: Pr
             <IconX />
           </button>
         </div>
-        {children}
+        <div className="min-h-0 overflow-y-auto -mx-5 px-5">
+          {children}
+        </div>
       </div>
     </div>
   );
