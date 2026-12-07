@@ -385,6 +385,19 @@ function HeaderEdit({
   const [fipSub, setFipSub] = useState(ranking.fip_sub_category || '');
   const [genderId, setGenderId] = useState(ranking.gender_id || '');
   const [usesCategories, setUsesCategories] = useState(rankingUsesCategories(ranking));
+  const families = meta.data?.ranking_families || [];
+  const currentKey = ranking.family_key || '';
+  // Una familia que todavia no esta en la lista (recien creada en otra pestana) no debe perderse.
+  const knownKey = !currentKey || families.some((f) => f.key === currentKey);
+  const [familyMode, setFamilyMode] = useState<'none' | 'existing' | 'new'>(
+    !currentKey ? 'none' : knownKey ? 'existing' : 'new',
+  );
+  const [familyKey, setFamilyKey] = useState(currentKey);
+  const [familyLabel, setFamilyLabel] = useState(ranking.family_label || '');
+  const [categoryLabel, setCategoryLabel] = useState(ranking.category_label || '');
+  const [seasonYear, setSeasonYear] = useState(
+    ranking.season_year != null ? String(ranking.season_year) : '',
+  );
 
   return (
     <form
@@ -402,6 +415,14 @@ function HeaderEdit({
         if (ranking.ranking_type === 'fip_promises') body.fip_sub_category = fipSub;
         if (meta.data?.ranking_genders) body.gender_id = genderId || null;
         if (editable) body.uses_national_categories = usesCategories;
+
+        const key = familyMode === 'none' ? '' : familyKey.trim().toUpperCase();
+        body.family_key = key || null;
+        body.family_label = key ? familyLabel.trim() || null : null;
+        body.category_label = categoryLabel.trim() || null;
+        const year = Number.parseInt(seasonYear, 10);
+        body.season_year = Number.isFinite(year) && seasonYear.trim() ? year : null;
+
         onSave(body);
       }}
     >
@@ -462,6 +483,94 @@ function HeaderEdit({
           </span>
         </label>
       )}
+      <div className="pt-2 mt-1 border-t border-white/10 space-y-2">
+        <div className="text-[11px] uppercase tracking-wide text-white/40">Agrupado en la app</div>
+
+        <div>
+          <label className="label">Familia</label>
+          <select
+            className="input"
+            value={familyMode === 'new' ? '__new__' : familyMode === 'none' ? '' : familyKey}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === '') { setFamilyMode('none'); return; }
+              if (v === '__new__') { setFamilyMode('new'); setFamilyKey(''); return; }
+              setFamilyMode('existing');
+              setFamilyKey(v);
+              setFamilyLabel(families.find((f) => f.key === v)?.label || '');
+            }}
+          >
+            <option value="">Sin familia — tab propio</option>
+            {families.map((f) => (
+              <option key={f.key} value={f.key}>
+                {f.label} ({f.count})
+              </option>
+            ))}
+            <option value="__new__">Nueva familia…</option>
+          </select>
+          <p className="mt-1 text-[11px] text-white/45 leading-snug">
+            Los tableros con la misma familia salen juntos en un solo tab de Discover.
+          </p>
+        </div>
+
+        {familyMode === 'new' && (
+          <div>
+            <label className="label">Clave de la familia</label>
+            <input
+              className="input"
+              value={familyKey}
+              placeholder="ECU_FEPAD"
+              onChange={(e) => setFamilyKey(e.target.value.toUpperCase())}
+            />
+            <p className="mt-1 text-[11px] text-white/45 leading-snug">
+              Interna, no se muestra. Usa la misma en todos los tableros del grupo.
+            </p>
+          </div>
+        )}
+
+        {familyMode !== 'none' && (
+          <div>
+            <label className="label">Nombre del tab</label>
+            <input
+              className="input"
+              value={familyLabel}
+              placeholder="FEPAD"
+              onChange={(e) => setFamilyLabel(e.target.value)}
+            />
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <label className="label">Etiqueta de categoría</label>
+            <input
+              className="input"
+              value={categoryLabel}
+              placeholder="Primera categoría"
+              onChange={(e) => setCategoryLabel(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="label">Año</label>
+            <input
+              className="input"
+              type="number"
+              inputMode="numeric"
+              min={2000}
+              max={2100}
+              value={seasonYear}
+              placeholder="2027"
+              onChange={(e) => setSeasonYear(e.target.value)}
+            />
+          </div>
+        </div>
+        <p className="text-[11px] text-white/45 leading-snug">
+          La etiqueta reemplaza el chip de categoría cuando el de edad no alcanza; dos tableros de la
+          misma familia no pueden compartir chip. El año separa temporadas en tabs distintos hasta que
+          la app tenga el selector.
+        </p>
+      </div>
+
       <div className="flex gap-2">
         <button className="btn-primary"><IconCheck size={14} /> Guardar</button>
         <button type="button" className="btn" onClick={onCancel}>Cancelar</button>

@@ -59,6 +59,11 @@ export type PatchRankingBody = Partial<{
   fip_sub_category: string;
   gender_id: string | null;
   uses_national_categories: boolean;
+  /** Agrupado en Discover. '' o null borran la columna. */
+  family_key: string | null;
+  family_label: string | null;
+  category_label: string | null;
+  season_year: number | null;
 }>;
 
 export type RankingPatchResult = {
