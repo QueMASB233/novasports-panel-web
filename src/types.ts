@@ -98,6 +98,14 @@ export type RankingSummary = {
   logo_url?: string | null;
   /** Orden en panel/app dentro del tipo. Menor = primero. */
   display_order?: number;
+  /** Agrupado en Discover: tableros con la misma family_key salen en un solo tab. */
+  family_key?: string | null;
+  /** Nombre del tab. Si varios de la familia lo traen, gana el del tablero por defecto. */
+  family_label?: string | null;
+  /** Reemplaza el chip de categoría cuando el de edad no sirve (ej. "Primera categoría"). */
+  category_label?: string | null;
+  /** Temporada del tablero. Hoy separa tabs; con el selector de año los junta. */
+  season_year?: number | null;
   is_active: boolean;
   created_at: string | null;
   updated_at: string | null;
@@ -172,6 +180,7 @@ export type MetaOption = {
   color_hex?: string | null;
 };
 export type CountryOption = { code: string; name: string };
+export type RankingFamilyOption = { key: string; label: string; count: number };
 export type EntryColumn = {
   key: string;
   label: string;
@@ -223,6 +232,8 @@ export type Meta = {
   fip_sub_categories: MetaOption[];
   national_categories: MetaOption[];
   ranking_genders?: MetaOption[];
+  /** Familias ya en uso, para elegir en vez de escribir la clave. */
+  ranking_families?: RankingFamilyOption[];
   countries: CountryOption[];
   entry_columns?: EntryColumn[];
   ovr_reference: Record<string, OvrReferenceBoard>;
