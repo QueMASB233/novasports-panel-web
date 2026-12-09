@@ -36,7 +36,7 @@ El panel no tiene base de datos ni lógica de negocio propia. Es un cliente "ton
 
 ```bash
 # 1. Clonar
-git clone https://github.com/QueMASB233/novasports-panel-web.git
+git clone https://github.com/novasportsapp/novasports-panel-web.git
 cd novasports-panel-web
 
 # 2. Instalar dependencias
