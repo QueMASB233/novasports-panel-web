@@ -1,13 +1,13 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { entriesApi, rankingsApi, type EntryInput } from '@/api/endpoints';
+import { entriesApi, linksApi, rankingsApi, type EntryInput } from '@/api/endpoints';
 import { ApiError } from '@/api/client';
 import { useMeta } from '@/hooks/useMeta';
 import { TypeBadge, StatusDot } from '@/ui/Badge';
 import {
   IconCheck, IconChevronLeft, IconEdit, IconPlus, IconRefresh,
-  IconSearch, IconTrash, IconUpload, IconX,
+  IconSearch, IconTrash, IconUnlink, IconUpload, IconX,
 } from '@/ui/Icons';
 import { useToast } from '@/ui/Toast';
 import { useConfirm } from '@/ui/Confirm';
@@ -660,6 +660,29 @@ function EntriesTable({
     onError: (e) => toast.error(e),
   });
 
+  const unlink = useMutation({
+    mutationFn: (entryId: string) => linksApi.unlink(entryId),
+    onSuccess: () => {
+      toast.success('Vínculo eliminado');
+      qc.invalidateQueries({ queryKey: ['ranking-entries', rankingId] });
+      qc.invalidateQueries({ queryKey: ['ranking', rankingId] });
+      // La cola de vínculos muestra las mismas entradas desde otra vista.
+      qc.invalidateQueries({ queryKey: ['links-self'] });
+    },
+    onError: (e) => toast.error(e),
+  });
+
+  const askUnlink = async (e: Entry) => {
+    const name = e.matched_athlete?.full_name || e.player_name;
+    const ok = await confirm({
+      title: 'Desvincular jugador',
+      message: `Se romperá el vínculo con "${name}" y se recalculará su OVR. Si todavía no terminó el onboarding, tendrá que volver a hacerlo para recuperar el ranking.`,
+      confirmLabel: 'Desvincular',
+      danger: true,
+    });
+    if (ok) unlink.mutate(e.id);
+  };
+
   const askDelete = async (e: Entry) => {
     const ok = await confirm({
       title: 'Eliminar entrada',
@@ -762,6 +785,14 @@ function EntriesTable({
                           )}
                         </div>
                       </div>
+                      <button
+                        className="btn-ghost !px-2 !py-0.5 text-[11px] text-red-300"
+                        title="Desvincular este jugador de la entrada"
+                        onClick={() => askUnlink(e)}
+                        disabled={unlink.isPending}
+                      >
+                        <IconUnlink size={12} />
+                      </button>
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
