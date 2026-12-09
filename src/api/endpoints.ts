@@ -7,6 +7,8 @@ import type {
   CoachesPendingCounts, ImportMode, ImportSummary,
   PillarSeedState, PillarSeedPatchBody,
   NovaLeaderboardResult, AdminAchievement, AdminEvaluation,
+  ContextOvrState,
+  OvrContext,
 } from '@/types';
 
 // ---------- auth ----------
@@ -185,6 +187,17 @@ export const usersApi = {
   ) =>
     apiRequest<{ user: UserRow }>(
       `/admin/users/${userId}/ovr`, { method: 'PATCH', body }
+    ),
+  getContextOvr: (userId: string) =>
+    apiRequest<{ age_bracket: string | null; context_ovr: ContextOvrState }>(
+      `/admin/users/${userId}/ovr-context`
+    ),
+  patchContextOvr: (
+    userId: string,
+    body: { context: OvrContext; ovr: number } | { context: OvrContext; clear: true }
+  ) =>
+    apiRequest<{ context_ovr: { category: number | null; open: number | null } }>(
+      `/admin/users/${userId}/ovr-context`, { method: 'PATCH', body }
     ),
   getPillarSeed: (userId: string) =>
     apiRequest<{ seed: PillarSeedState }>(`/admin/users/${userId}/pillar-seed`),

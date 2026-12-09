@@ -546,3 +546,14 @@ export type PanelAdminRow = {
   can_change_status: boolean;
   status_locked_reason: string | null;
 };
+
+/** OVR por contexto (backend: GET /admin/users/:id/ovr-context). */
+export type ContextOvrState = {
+  /** Ya con lo manual aplicado. null = todavía no tiene número en ese contexto. */
+  category: number | null;
+  open: number | null;
+  /** Lo fijado a mano, para distinguir un número calculado de uno puesto por un admin. */
+  overrides: { category: number | null; open: number | null };
+};
+
+export type OvrContext = 'category' | 'open';
